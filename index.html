@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVIET - Advanced Assignment Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary: #1e40af;
+            --accent: #3b82f6;
+            --bg-mesh: radial-gradient(at 0% 0%, hsla(210,100%,96%,1) 0, transparent 50%), 
+                       radial-gradient(at 50% 0%, hsla(225,100%,94%,1) 0, transparent 50%), 
+                       radial-gradient(at 100% 0%, hsla(240,100%,96%,1) 0, transparent 50%);
+        }
+
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: #f8fafc;
+            background-image: var(--bg-mesh);
+            background-attachment: fixed;
+            overflow-x: hidden; 
+        }
+
+        /* Live Background Effect */
+        .mesh-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            filter: blur(80px);
+            opacity: 0.6;
+            animation: meshMove 20s ease infinite alternate;
+        }
+
+        @keyframes meshMove {
+            0% { transform: scale(1) translate(0px, 0px); }
+            50% { transform: scale(1.1) translate(20px, 10px); }
+            100% { transform: scale(1) translate(-10px, -20px); }
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Hero Image Float */
+        .hero-img {
+            animation: float 6s ease-in-out infinite;
+            filter: drop-shadow(0 20px 30px rgba(30, 64, 175, 0.2));
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(1deg); }
+        }
+
+        /* Sidebar Glass */
+        .sidebar-glass {
+            background: rgba(30, 58, 138, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Staggered Slide In */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-up {
+            opacity: 0;
+            animation: slideUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        .active-tab {
+            background: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid #fff;
+        }
+    </style>
+</head>
+<body class="text-slate-900 antialiased">
+
+    <div class="mesh-bg"></div>
+
+    <div class="min-h-screen flex flex-col md:flex-row">
+        
+        <!-- Modern Sidebar -->
+        <nav class="sidebar-glass text-white w-full md:w-72 flex-shrink-0 shadow-2xl z-20 flex flex-col">
+            <div class="p-8 border-b border-white/10">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-blue-900 shadow-lg font-bold text-xl">SV</div>
+                    <h1 class="text-xl font-bold tracking-tight">SVIET Portal</h1>
+                </div>
+                <p class="text-blue-200 text-xs font-medium uppercase tracking-widest">Digital Learning Lab</p>
+            </div>
+            
+            <div class="flex-grow p-4 space-y-2">
+                <button onclick="switchTab('dashboard')" id="btn-dashboard" class="nav-btn w-full text-left px-5 py-4 rounded-xl active-tab font-semibold flex items-center transition-all group">
+                    <span class="mr-4 text-xl group-hover:scale-125 transition-transform">📊</span> Overview
+                </button>
+                <button onclick="switchTab('bee')" id="btn-bee" class="nav-btn w-full text-left px-5 py-4 rounded-xl hover:bg-white/5 font-semibold flex items-center transition-all group opacity-70">
+                    <span class="mr-4 text-xl group-hover:scale-125 transition-transform">⚡</span> Electrical Eng.
+                </button>
+                <button onclick="switchTab('physics')" id="btn-physics" class="nav-btn w-full text-left px-5 py-4 rounded-xl hover:bg-white/5 font-semibold flex items-center transition-all group opacity-70">
+                    <span class="mr-4 text-xl group-hover:scale-125 transition-transform">⚛️</span> Physics Dept.
+                </button>
+            </div>
+
+            <div class="p-6">
+                <div class="bg-blue-800/40 p-4 rounded-2xl border border-white/5">
+                    <p class="text-[10px] text-blue-300 uppercase font-bold mb-2">Status</p>
+                    <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                        <span class="text-sm font-medium">Assignment Live</span>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="flex-grow p-6 md:p-10 overflow-y-auto">
+            
+            <!-- VIEW: DASHBOARD -->
+            <section id="view-dashboard" class="active-view max-w-6xl mx-auto space-y-10">
+                <!-- Hero Section -->
+                <div class="relative overflow-hidden bg-blue-900 rounded-[2.5rem] p-8 md:p-12 text-white shadow-2xl animate-up" style="animation-delay: 0.1s">
+                    <div class="relative z-10 grid md:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <span class="inline-block px-4 py-1.5 bg-blue-500/30 backdrop-blur-md rounded-full text-xs font-bold tracking-wider mb-6">BATCH 2026 • SEMESTER 2</span>
+                            <h2 class="text-4xl md:text-5xl font-extrabold leading-tight mb-6">Interactive Academic <span class="text-blue-400">Insights</span></h2>
+                            <p class="text-blue-100 text-lg mb-8 max-w-md opacity-90">Deep-dive into electrical principles and quantum phenomena with animated technical visualisations and validated solutions.</p>
+                            <div class="flex gap-4">
+                                <button onclick="switchTab('bee')" class="bg-white text-blue-900 px-8 py-3 rounded-full font-bold hover:shadow-xl transition-all hover:-translate-y-1">Get Started</button>
+                            </div>
+                        </div>
+                        <div class="flex justify-center md:justify-end">
+                            <div class="relative w-64 h-64 md:w-80 md:h-80 hero-img">
+                                <img src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?q=80&w=800&auto=format&fit=crop" class="w-full h-full object-cover rounded-[3rem] shadow-2xl border-4 border-white/10" alt="Tech">
+                                <div class="absolute -bottom-4 -right-4 glass p-4 rounded-2xl shadow-xl flex items-center gap-3 text-slate-900">
+                                    <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center">✅</div>
+                                    <div>
+                                        <div class="text-[10px] text-slate-500 font-bold uppercase">Accuracy</div>
+                                        <div class="text-slate-800 font-bold">Verified Answers</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 animate-up" style="animation-delay: 0.2s">
+                    <div class="glass p-8 rounded-3xl shadow-sm border-l-8 border-blue-500">
+                        <div class="text-slate-500 font-bold text-xs uppercase mb-1">Total Questions</div>
+                        <div class="text-4xl font-extrabold">09</div>
+                    </div>
+                    <div class="glass p-8 rounded-3xl shadow-sm border-l-8 border-emerald-500">
+                        <div class="text-slate-500 font-bold text-xs uppercase mb-1">Animated Diagrams</div>
+                        <div class="text-4xl font-extrabold text-emerald-600">06</div>
+                    </div>
+                    <div class="glass p-8 rounded-3xl shadow-sm border-l-8 border-amber-500">
+                        <div class="text-slate-500 font-bold text-xs uppercase mb-1">Status</div>
+                        <div class="text-4xl font-extrabold text-amber-600">Active</div>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-10 animate-up" style="animation-delay: 0.3s">
+                    <div class="glass p-8 rounded-[2rem]">
+                        <h3 class="text-xl font-bold mb-6 flex items-center"><span class="mr-2">📈</span> Difficulty Spread</h3>
+                        <div class="h-[250px]"><canvas id="bloomsChart"></canvas></div>
+                    </div>
+                    <div class="glass p-8 rounded-[2rem]">
+                        <h3 class="text-xl font-bold mb-6 flex items-center"><span class="mr-2">🎯</span> CO Mapping</h3>
+                        <div class="h-[250px]"><canvas id="coChart"></canvas></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: BEE -->
+            <section id="view-bee" class="hidden max-w-4xl mx-auto space-y-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                        <h2 class="text-4xl font-extrabold text-slate-900 tracking-tight">Basic Electrical Engineering</h2>
+                        <p class="text-slate-500 font-medium">BTEE101-18 | Assignment 2 Solutions</p>
+                    </div>
+                </div>
+                <div id="bee-questions-container" class="space-y-6"></div>
+            </section>
+
+            <!-- VIEW: PHYSICS -->
+            <section id="view-physics" class="hidden max-w-4xl mx-auto space-y-8">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                    <div>
+                        <h2 class="text-4xl font-extrabold text-slate-900 tracking-tight">Engineering Physics</h2>
+                        <p class="text-slate-500 font-medium">BTPH101-23 | Assignment 2 Solutions</p>
+                    </div>
+                </div>
+                <div id="physics-questions-container" class="space-y-6"></div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const assignmentData = {
+            bee: {
+                questions: [
+                    { 
+                        id: 'b1', text: "Write short note on Magnetization (B-H) curve.", bloom: "Remembering", co: "CO3", marks: 2.5,
+                        hasDiagram: "bh-curve",
+                        answer: "The Magnetization (B-H) curve represents the relationship between magnetic flux density (B) and magnetic field intensity (H). 1. <strong>Initial Magnetization:</strong> As H increases, B increases linearly at first. 2. <strong>Saturation:</strong> Beyond a certain point, further increases in H result in negligible increases in B as all magnetic domains align. 3. <strong>Hysteresis:</strong> If H is reduced to zero, the material retains some flux (Retentivity). To reduce B to zero, a reverse field (Coercive force) is required. The area within the closed loop formed by reversing the field represents energy lost as heat (Hysteresis Loss)."
+                    },
+                    { 
+                        id: 'b2', text: "Draw the phasor diagram of an ideal transformer and transformer at no load.", bloom: "Understanding", co: "CO3", marks: 2.5,
+                        hasDiagram: "phasor-diagram",
+                        answer: "<strong>Ideal Transformer:</strong> In an ideal case (no resistance or leakage), the flux (Φ) is the reference phasor. The magnetizing current (Im) is in phase with Φ. Induced EMFs (E1 and E2) lag Φ by 90°. The supply voltage (V1) is exactly equal and opposite to E1.<br><br><strong>Transformer at No Load:</strong> In a practical transformer at no load, a small primary current (I0) flows. This I0 consists of two components: (a) <strong>Magnetizing component (Im)</strong> in phase with Φ, and (b) <strong>Core loss component (Ic)</strong> in phase with V1. The vector sum of Im and Ic gives the No-load current I0, which typically lags V1 by a large angle (about 75°-80°)."
+                    },
+                    { 
+                        id: 'b3', text: "Differentiate between MCB and MCCB. Where is each used?", bloom: "Remembering", co: "CO4", marks: 2.5,
+                        hasDiagram: "mcb-diagram",
+                        answer: "<strong>MCB (Miniature Circuit Breaker):</strong> Typically used for current ratings up to 100 Amps. It has non-adjustable trip characteristics and is primarily used for domestic or light commercial applications like lighting and home power circuits.<br><br><strong>MCCB (Molded Case Circuit Breaker):</strong> Used for higher current ratings (up to 2500 Amps). It features adjustable trip levels and is designed for industrial applications or heavy-duty commercial equipment. <br><br><strong>Usage:</strong> MCBs are found in residential distribution boards; MCCBs are used in industrial main switchboards and for protecting heavy machinery."
+                    },
+                    { 
+                        id: 'b4', text: "What is earthing? Why is it essential in electrical installations?", bloom: "Remembering", co: "CO4", marks: 2.5,
+                        hasDiagram: "earthing-diagram",
+                        answer: "Earthing is the process of connecting the metallic frame/body of electrical equipment to the earth using a low-resistance wire. <br><br><strong>Essentiality:</strong> 1. <strong>Safety:</strong> If insulation fails and the live wire touches the metal body, the fault current flows to earth instead of passing through a person's body. 2. <strong>Equipment Protection:</strong> It provides a safe path for lightning strikes and voltage surges, preventing damage. 3. <strong>System Stability:</strong> It maintains the voltage of the neutral wire and ensures proper operation of protective devices like fuses and breakers."
+                    }
+                ]
+            },
+            physics: {
+                questions: [
+                    { 
+                        id: 'p1', text: "What do you mean by quantum physics?", bloom: "Remembering", co: "CO3", marks: 2,
+                        hasDiagram: "wave-diagram",
+                        answer: "Quantum physics is the branch of science dealing with physical phenomena at the scale of atoms and subatomic particles. Unlike classical physics, it operates on principles like <strong>Quantization:</strong> energy is exchanged in discrete packets called 'quanta'. <strong>Wave-Particle Duality:</strong> matter and light exhibit both wave-like and particle-like properties (e.g., electrons showing interference patterns). <strong>Uncertainty Principle:</strong> it is impossible to know both the exact position and momentum of a particle simultaneously."
+                    },
+                    { 
+                        id: 'p2', text: "Explain V-number?", bloom: "Remembering", co: "CO4", marks: 2,
+                        answer: "The V-number, also known as normalized frequency, is a dimensionless parameter used in fiber optics to determine the number of modes supported by the fiber. It is defined as: <br><strong>V = (2πa / λ) × NA</strong> <br>where 'a' is the core radius, 'λ' is the wavelength of light, and 'NA' is the Numerical Aperture. <br><br><strong>Significance:</strong> If V < 2.405, the fiber acts as a <strong>Single-Mode Fiber</strong>. For higher values, it becomes a <strong>Multi-Mode Fiber</strong>, where the approximate number of modes is given by V²/2 (for step-index fibers)."
+                    },
+                    { 
+                        id: 'p3', text: "Write two differences between SWCNT & MWCNT.", bloom: "Understanding", co: "CO4", marks: 2,
+                        answer: "<strong>1. Structure:</strong> SWCNT (Single-Walled Carbon Nanotubes) consist of a single cylinder made of a one-atom-thick layer of graphene. MWCNT (Multi-Walled Carbon Nanotubes) consist of multiple nested cylinders of graphene held together by Van der Waals forces.<br><br><strong>2. Properties & Synthesis:</strong> SWCNTs generally offer superior electrical conductivity and mechanical strength but are significantly more complex and expensive to synthesize compared to MWCNTs. SWCNTs are usually smaller in diameter (1-2 nm) while MWCNTs can be much larger (up to 100 nm)."
+                    },
+                    { 
+                        id: 'p4', text: "Explain Connectors.", bloom: "Understanding", co: "CO5", marks: 2,
+                        answer: "Fiber optic connectors are mechanical devices that terminate the end of an optical fiber and enable quicker connection/disconnection than splicing. <br><br><strong>Key Components:</strong> 1. <strong>Ferrule:</strong> The structure that holds the fiber in alignment. 2. <strong>Coupling mechanism:</strong> Ensures the connector stays attached (screw, bayonet, or snap). <br><br><strong>Requirements:</strong> They must minimize 'Insertion Loss' (signal loss during connection) and 'Return Loss' (back reflections) by ensuring the fiber cores are perfectly aligned and the end faces are polished and clean."
+                    },
+                    { 
+                        id: 'p5', text: "Explain the working principle of optical fibre.", bloom: "Understanding", co: "CO5", marks: 2,
+                        hasDiagram: "tir-diagram",
+                        answer: "The working principle of optical fiber is <strong>Total Internal Reflection (TIR)</strong>. Light travels through the core of the fiber, which is surrounded by a cladding of slightly lower refractive index. <br><br><strong>Mechanism:</strong> When light hits the core-cladding interface at an angle greater than the 'Critical Angle', it does not refract out into the cladding but is reflected back into the core. This process repeats along the length of the fiber, allowing light signals to travel long distances with minimal loss even around bends."
+                    }
+                ]
+            }
+        };
+
+        // --- ANIMATED DIAGRAMS ---
+        let frameIds = {};
+
+        function drawBHCurve(id) {
+            const c = document.getElementById(id); if(!c) return;
+            const ctx = c.getContext('2d');
+            let p = 0;
+            const animate = () => {
+                ctx.clearRect(0,0,c.width,c.height);
+                ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(40,20); ctx.lineTo(40,220); ctx.lineTo(380,220); ctx.stroke();
+                ctx.strokeStyle = '#3b82f6'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(40,220);
+                ctx.quadraticCurveTo(60,210, 40 + 300*p, 220 - 180*p);
+                ctx.stroke();
+                if(p < 1) { p += 0.01; frameIds[id] = requestAnimationFrame(animate); }
+            }; animate();
+        }
+
+        function drawTIR(id) {
+            const c = document.getElementById(id); if(!c) return;
+            const ctx = c.getContext('2d');
+            let t = 0;
+            const animate = () => {
+                ctx.clearRect(0,0,c.width,c.height);
+                ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0,0,400,60); ctx.fillRect(0,190,400,60);
+                ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3; ctx.beginPath();
+                ctx.moveTo(0,125); ctx.lineTo(100,65); ctx.lineTo(200,185); ctx.lineTo(300,65); ctx.lineTo(400,125); ctx.stroke();
+                ctx.fillStyle = '#fbbf24'; ctx.shadowBlur = 15; ctx.shadowColor = '#fbbf24';
+                ctx.beginPath(); ctx.arc((t%400), 125 + 60*Math.sin((t%400)*0.03), 5, 0, 7); ctx.fill();
+                t += 2; frameIds[id] = requestAnimationFrame(animate);
+            }; animate();
+        }
+
+        function drawPhasor(id) {
+            const c = document.getElementById(id); if(!c) return;
+            const ctx = c.getContext('2d');
+            let angle = 0;
+            const animate = () => {
+                ctx.clearRect(0,0,c.width,c.height);
+                const cx = 200, cy = 125;
+                ctx.strokeStyle = '#cbd5e1'; ctx.beginPath(); ctx.moveTo(50,cy); ctx.lineTo(350,cy); ctx.moveTo(cx,30); ctx.lineTo(cx,220); ctx.stroke();
+                ctx.strokeStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx + 100, cy); ctx.stroke(); // Flux
+                ctx.strokeStyle = '#3b82f6'; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx, cy + 80); ctx.stroke(); // E1
+                angle += 0.02; frameIds[id] = requestAnimationFrame(animate);
+            }; animate();
+        }
+
+        function drawWave(id) {
+            const c = document.getElementById(id); if(!c) return;
+            const ctx = c.getContext('2d');
+            let t = 0;
+            const animate = () => {
+                ctx.clearRect(0,0,c.width,c.height);
+                ctx.strokeStyle = '#6366f1'; ctx.beginPath();
+                for(let x=0; x<400; x++) {
+                    const y = 125 + Math.sin(x*0.05 + t) * 40 * Math.exp(-Math.pow(x-200,2)/5000);
+                    x===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+                }
+                ctx.stroke(); t += 0.1; frameIds[id] = requestAnimationFrame(animate);
+            }; animate();
+        }
+
+        // --- APP LOGIC ---
+        function switchTab(tab) {
+            ['dashboard', 'bee', 'physics'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                document.getElementById(`btn-${t}`).classList.remove('active-tab');
+                document.getElementById(`btn-${t}`).classList.add('opacity-70');
+            });
+            document.getElementById(`view-${tab}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`btn-${tab}`);
+            activeBtn.classList.add('active-tab');
+            activeBtn.classList.remove('opacity-70');
+            Object.values(frameIds).forEach(cancelAnimationFrame);
+            frameIds = {};
+        }
+
+        function renderQuestions(subject, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            assignmentData[subject].questions.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = "glass p-8 rounded-[2rem] shadow-sm cursor-pointer hover:scale-[1.01] transition-all animate-up";
+                card.style.animationDelay = `${idx * 0.1}s`;
+                card.innerHTML = `
+                    <div class="flex justify-between items-start gap-4">
+                        <h4 class="text-xl md:text-2xl font-bold text-slate-800">${q.text}</h4>
+                        <div class="flex flex-col items-end">
+                            <span class="bg-blue-100 text-blue-700 font-bold px-3 py-1 rounded-full text-xs">${q.marks}M</span>
+                            <span class="text-[10px] text-slate-400 mt-2 font-bold uppercase">${q.bloom}</span>
+                        </div>
+                    </div>
+                    <div class="hidden mt-6 pt-6 border-t border-slate-100" id="details-${q.id}">
+                        <div class="flex items-center gap-2 mb-4">
+                            <span class="px-2 py-0.5 bg-slate-100 rounded text-[10px] font-bold text-slate-500">${q.co}</span>
+                        </div>
+                        <p class="text-slate-600 leading-relaxed text-lg mb-6">${q.answer}</p>
+                        ${q.hasDiagram ? `<div class="bg-white/50 border border-slate-100 rounded-2xl p-4 flex flex-col items-center">
+                            <canvas id="c-${q.id}" width="400" height="250" class="max-w-full h-auto"></canvas>
+                            <p class="mt-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Interactive simulation</p>
+                        </div>` : ''}
+                    </div>
+                `;
+                card.onclick = () => {
+                    const d = document.getElementById(`details-${q.id}`);
+                    const isOpening = d.classList.contains('hidden');
+                    d.classList.toggle('hidden');
+                    if(isOpening && q.hasDiagram) {
+                        setTimeout(() => {
+                            if(q.hasDiagram === 'bh-curve') drawBHCurve(`c-${q.id}`);
+                            if(q.hasDiagram === 'tir-diagram') drawTIR(`c-${q.id}`);
+                            if(q.hasDiagram === 'phasor-diagram') drawPhasor(`c-${q.id}`);
+                            if(q.hasDiagram === 'wave-diagram') drawWave(`c-${q.id}`);
+                        }, 50);
+                    }
+                };
+                container.appendChild(card);
+            });
+        }
+
+        window.onload = () => {
+            renderQuestions('bee', 'bee-questions-container');
+            renderQuestions('physics', 'physics-questions-container');
+            
+            const c1 = document.getElementById('bloomsChart');
+            new Chart(c1, {
+                type: 'doughnut',
+                data: { labels: ['Knowledge', 'Logic'], datasets: [{ data: [5, 4], backgroundColor: ['#1e40af', '#60a5fa'], borderWidth: 0 }]},
+                options: { maintainAspectRatio: false, cutout: '80%', plugins: { legend: { position: 'bottom' } } }
+            });
+
+            const c2 = document.getElementById('coChart');
+            new Chart(c2, {
+                type: 'bar',
+                data: { labels: ['CO3', 'CO4', 'CO5'], datasets: [{ data: [3, 4, 2], backgroundColor: '#10b981', borderRadius: 8 }]},
+                options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { display: false }, x: { grid: { display: false } } } }
+            });
+        };
+    </script>
+</body>
+</html>
